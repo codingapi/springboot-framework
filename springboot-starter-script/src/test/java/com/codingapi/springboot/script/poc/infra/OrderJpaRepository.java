@@ -1,4 +1,4 @@
-package com.codingapi.springboot.script.ref.demo.infra;
+package com.codingapi.springboot.script.poc.infra;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
