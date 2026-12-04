@@ -1,6 +1,5 @@
 package com.codingapi.springboot.script.persistence;
 
-import com.codingapi.springboot.script.GroovyScript;
 import lombok.Getter;
 
 /**
@@ -77,16 +76,12 @@ public class GroovyScriptField {
     }
 
     /**
-     * 落库：key 为空时生成，非空时复用同一 key 覆盖内容
+     * 落库：key 为空时由 {@link GroovyScriptKeyGeneratorContext} 生成，非空时复用同一 key 覆盖内容
      *
-     * @param keyGenerator key 生成策略
      * @return 脚本 key
      */
-    public String persist(GroovyScriptKeyGenerator keyGenerator) {
-        if (this.key == null) {
-            this.key = keyGenerator.generate();
-        }
-        GroovyScript.builder(this.key).script(this.content).build().save();
+    public String persist() {
+        this.key = GroovyScriptPersistenceContext.getInstance().save(this.key, this.content);
         return this.key;
     }
 }

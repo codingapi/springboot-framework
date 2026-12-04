@@ -1,6 +1,9 @@
 package com.codingapi.springboot.script.poc;
 
 import com.codingapi.springboot.script.persistence.GroovyScriptField;
+import com.codingapi.springboot.script.persistence.GroovyScriptKeyGeneratorContext;
+import com.codingapi.springboot.script.persistence.GroovyScriptPersistenceContext;
+import com.codingapi.springboot.script.persistence.GroovyScriptRepository;
 import com.codingapi.springboot.script.poc.domain.Order;
 import com.codingapi.springboot.script.poc.domain.OrderRepository;
 import com.codingapi.springboot.script.poc.infra.OrderEntity;
@@ -14,7 +17,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -124,6 +129,50 @@ class GroovyScriptPersistPocTest {
         entityManager.clear();
         OrderEntity loaded = orderJpaRepository.findById(entity.getId()).orElseThrow();
         assertNull(loaded.getRule());
+    }
+
+    @Test
+    void keyGeneratorShouldBeReplaceableThroughContext() {
+        GroovyScriptKeyGeneratorContext.getInstance().setGenerator(() -> "context-generated-key");
+        try {
+            Order order = Order.create("订单F", "return 4;");
+            repository().save(order);
+            entityManager.flush();
+            keys.add(rawColumn(order.getId()));
+
+            // 业务注入的策略优先于默认 UUID
+            assertEquals("context-generated-key", rawColumn(order.getId()));
+        } finally {
+            GroovyScriptKeyGeneratorContext.getInstance().setGenerator(null);
+        }
+    }
+
+    @Test
+    void nonJpaPersistenceShouldReuseRepositoryAbstraction() {
+        Map<String, String> documents = new HashMap<>();
+        GroovyScriptPersistenceContext.getInstance().setRepository(new GroovyScriptRepository() {
+            @Override
+            public String save(String key, String content) {
+                String targetKey = (key == null) ? "document-" + documents.size() : key;
+                documents.put(targetKey, content);
+                return targetKey;
+            }
+
+            @Override
+            public String getScript(String key) {
+                return documents.getOrDefault(key, "");
+            }
+        });
+        try {
+            String key = GroovyScriptPersistenceContext.getInstance().save(null, "return 5;");
+            assertEquals("return 5;", GroovyScriptPersistenceContext.getInstance().getScript(key));
+
+            String sameKey = GroovyScriptPersistenceContext.getInstance().save(key, "return 6;");
+            assertEquals(key, sameKey);
+            assertEquals("return 6;", documents.get(key));
+        } finally {
+            GroovyScriptPersistenceContext.getInstance().setRepository(null);
+        }
     }
 
     private OrderRepository repository() {

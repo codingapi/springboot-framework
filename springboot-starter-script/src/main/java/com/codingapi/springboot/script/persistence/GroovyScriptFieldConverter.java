@@ -1,7 +1,5 @@
 package com.codingapi.springboot.script.persistence;
 
-import com.codingapi.springboot.script.GroovyScript;
-import com.codingapi.springboot.script.repository.GroovyScriptRepositoryContext;
 import jakarta.persistence.AttributeConverter;
 import jakarta.persistence.Converter;
 
@@ -11,7 +9,8 @@ import jakarta.persistence.Converter;
  * <p>标注 {@code autoApply = true}，实体字段只要是 {@link GroovyScriptField} 类型即自动生效，
  * 业务侧无需为每个字段写转换代码。</p>
  *
- * <p>读写直接走脚本仓储，不经过运行时缓存 —— 缓存用于脚本执行时的性能优化，不承担持久化缓冲。</p>
+ * <p>key 的生成、复用与内容存取都委托给 {@link GroovyScriptPersistenceContext}，
+ * 因此非 JPA 的持久化实现可以复用同一套抽象，而不是绑死在 JPA 上。</p>
  */
 @Converter(autoApply = true)
 public class GroovyScriptFieldConverter implements AttributeConverter<GroovyScriptField, String> {
@@ -27,7 +26,7 @@ public class GroovyScriptFieldConverter implements AttributeConverter<GroovyScri
         if (attribute == null) {
             return null;
         }
-        return attribute.persist(GroovyScriptKeyGenerator.uuid());
+        return attribute.persist();
     }
 
     /**
@@ -41,8 +40,7 @@ public class GroovyScriptFieldConverter implements AttributeConverter<GroovyScri
         if (dbData == null) {
             return null;
         }
-        GroovyScript groovyScript = GroovyScriptRepositoryContext.getInstance().get(dbData);
-        String content = groovyScript == null ? "" : groovyScript.getScript();
+        String content = GroovyScriptPersistenceContext.getInstance().getScript(dbData);
         return GroovyScriptField.of(dbData, content);
     }
 }
