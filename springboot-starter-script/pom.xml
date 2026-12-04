@@ -44,6 +44,13 @@
             <artifactId>groovy-xml</artifactId>
         </dependency>
 
+        <!-- 仅提供 AttributeConverter 契约，JPA 实现由使用方引入 -->
+        <dependency>
+            <groupId>jakarta.persistence</groupId>
+            <artifactId>jakarta.persistence-api</artifactId>
+            <optional>true</optional>
+        </dependency>
+
 
         <dependency>
             <groupId>org.springframework.boot</groupId>

@@ -1,11 +1,11 @@
 package com.codingapi.springboot.script.poc;
 
+import com.codingapi.springboot.script.persistence.GroovyScriptField;
 import com.codingapi.springboot.script.poc.domain.Order;
 import com.codingapi.springboot.script.poc.domain.OrderRepository;
+import com.codingapi.springboot.script.poc.infra.OrderEntity;
 import com.codingapi.springboot.script.poc.infra.OrderJpaRepository;
 import com.codingapi.springboot.script.poc.infra.OrderRepositoryImpl;
-import com.codingapi.springboot.script.poc.infra.OrderScriptKeyGenerator;
-import com.codingapi.springboot.script.poc.infra.OrderScriptStore;
 import com.codingapi.springboot.script.repository.GroovyScriptRepositoryContext;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.AfterEach;
@@ -15,16 +15,17 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * POC：验证「业务表存 key、领域对象存正文」的双向转换
+ * POC：验证「数据库列存 key、实体字段是脚本对象、领域对象是正文」的自动转换
  *
- * <p>框架侧不改任何代码，key 生命周期完全由持久化层承担。</p>
+ * <p>实体字段类型为 {@link GroovyScriptField}，转换由框架的 autoApply 转换器完成，
+ * 业务侧没有针对 key 的代码。</p>
  */
 @DataJpaTest
 class GroovyScriptPersistPocTest {
@@ -52,10 +53,9 @@ class GroovyScriptPersistPocTest {
     @Test
     void saveShouldStoreKeyInsteadOfScriptContent() {
         String script = "def run(){ return 1 }";
-        OrderRepository repository = repository(OrderScriptKeyGenerator.byOrderId());
-
         Order order = Order.create("订单A", script);
-        repository.save(order);
+
+        repository().save(order);
         entityManager.flush();
 
         String storedKey = rawColumn(order.getId());
@@ -63,35 +63,19 @@ class GroovyScriptPersistPocTest {
 
         assertNotNull(storedKey);
         assertNotEquals(script, storedKey);
-        assertEquals(script, new OrderScriptStore(OrderScriptKeyGenerator.byOrderId()).getScript(storedKey));
-    }
-
-    @Test
-    void keyShouldBeDecidedByBusinessStrategy() {
-        OrderRepository repository = repository(OrderScriptKeyGenerator.byOrderId());
-
-        Order order = Order.create("订单B", "return 2;");
-        repository.save(order);
-        entityManager.flush();
-
-        String storedKey = rawColumn(order.getId());
-        keys.add(storedKey);
-
-        assertEquals("demo-order-" + order.getId() + "-rule", storedKey);
+        assertEquals(script, GroovyScriptRepositoryContext.getInstance().get(storedKey).getScript());
     }
 
     @Test
     void loadShouldAssembleScriptContentIntoDomainObject() {
-        String script = "def run(){ return 3 }";
-        OrderRepository repository = repository(OrderScriptKeyGenerator.byOrderId());
-
-        Order order = Order.create("订单C", script);
-        repository.save(order);
+        String script = "def run(){ return 2 }";
+        Order order = Order.create("订单B", script);
+        repository().save(order);
         entityManager.flush();
         keys.add(rawColumn(order.getId()));
 
         entityManager.clear();
-        Order loaded = repository.getOrder(order.getId());
+        Order loaded = repository().getOrder(order.getId());
 
         assertNotNull(loaded);
         assertEquals(script, loaded.getRule());
@@ -99,47 +83,51 @@ class GroovyScriptPersistPocTest {
 
     @Test
     void updateShouldReusePreviousKeyAndOnlyChangeContent() {
-        OrderRepository repository = repository(OrderScriptKeyGenerator.byOrderId());
-
-        Order order = Order.create("订单D", "return 1;");
-        repository.save(order);
+        Order order = Order.create("订单C", "return 1;");
+        repository().save(order);
         entityManager.flush();
         String key = rawColumn(order.getId());
         keys.add(key);
 
         entityManager.clear();
-        Order loaded = repository.getOrder(order.getId());
+        Order loaded = repository().getOrder(order.getId());
         loaded.changeRule("return 2;");
-        repository.save(loaded);
+        repository().save(loaded);
         entityManager.flush();
 
-        // 业务表 key 不变，脚本内容被覆盖
+        // 列里的 key 不变，脚本内容被覆盖
         assertEquals(key, rawColumn(order.getId()));
-        assertEquals("return 2;", new OrderScriptStore(OrderScriptKeyGenerator.byOrderId()).getScript(key));
+        assertEquals("return 2;", GroovyScriptRepositoryContext.getInstance().get(key).getScript());
     }
 
     @Test
-    void updateShouldReuseKeyEvenWhenStrategyIsNotDeterministic() {
-        OrderRepository repository = repository(orderId -> UUID.randomUUID().toString());
+    void businessSuppliedKeyShouldBeUsedDirectly() {
+        OrderEntity entity = new OrderEntity();
+        entity.setName("订单D");
+        entity.setRule(GroovyScriptField.of("business-rule-key", "return 3;"));
+        orderJpaRepository.saveAndFlush(entity);
+        keys.add("business-rule-key");
 
-        Order order = Order.create("订单E", "return 1;");
-        repository.save(order);
-        entityManager.flush();
-        String key = rawColumn(order.getId());
-        keys.add(key);
-
-        entityManager.clear();
-        Order loaded = repository.getOrder(order.getId());
-        loaded.changeRule("return 9;");
-        repository.save(loaded);
-        entityManager.flush();
-
-        assertEquals(key, rawColumn(order.getId()));
-        assertEquals("return 9;", new OrderScriptStore(orderId -> UUID.randomUUID().toString()).getScript(key));
+        // 业务给的 key 优先级高于框架生成策略
+        assertEquals("business-rule-key", rawColumn(entity.getId()));
+        assertEquals("return 3;", GroovyScriptRepositoryContext.getInstance().get("business-rule-key").getScript());
     }
 
-    private OrderRepository repository(OrderScriptKeyGenerator keyGenerator) {
-        return new OrderRepositoryImpl(orderJpaRepository, new OrderScriptStore(keyGenerator));
+    @Test
+    void nullScriptFieldShouldStayNull() {
+        OrderEntity entity = new OrderEntity();
+        entity.setName("订单E");
+        orderJpaRepository.saveAndFlush(entity);
+
+        assertNull(rawColumn(entity.getId()));
+
+        entityManager.clear();
+        OrderEntity loaded = orderJpaRepository.findById(entity.getId()).orElseThrow();
+        assertNull(loaded.getRule());
+    }
+
+    private OrderRepository repository() {
+        return new OrderRepositoryImpl(orderJpaRepository);
     }
 
     /**
