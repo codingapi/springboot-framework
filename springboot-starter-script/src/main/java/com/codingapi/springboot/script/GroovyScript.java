@@ -1,7 +1,6 @@
 package com.codingapi.springboot.script;
 
 import com.codingapi.springboot.framework.event.EventPusher;
-import com.codingapi.springboot.script.cache.GroovyScriptCacheContext;
 import com.codingapi.springboot.script.cache.GroovyScriptCacheEvent;
 import com.codingapi.springboot.script.cache.GroovyScriptCacheSyncContext;
 import com.codingapi.springboot.script.temp.TempGroovyScriptContext;
@@ -172,8 +171,6 @@ public class GroovyScript {
         GroovyScriptRepositoryContext.getInstance().save(this);
         // 清理临时数据
         TempGroovyScriptContext.getInstance().remove(this.getKey());
-        // 刷新本地缓存：同 key 的旧实例（如值对象落库时新建的实例）不得继续被读取
-        GroovyScriptCacheContext.getInstance().cache(this);
         // 发布脚本缓存变更事件：跨进程广播由 SPI 实现，进程内监听由框架事件分发
         GroovyScriptCacheEvent event = GroovyScriptCacheEvent.save(this.getKey(),
                 GroovyScriptCacheSyncContext.getInstance().getId(), this.updateTime);
@@ -189,8 +186,6 @@ public class GroovyScript {
         GroovyScriptRepositoryContext.getInstance().delete(this.getKey());
         // 清理临时数据
         TempGroovyScriptContext.getInstance().remove(this.getKey());
-        // 移除本地缓存：避免已删除脚本继续被读取
-        GroovyScriptCacheContext.getInstance().remove(this.getKey());
         // 发布脚本缓存变更事件：跨进程广播由 SPI 实现，进程内监听由框架事件分发
         GroovyScriptCacheEvent event = GroovyScriptCacheEvent.remove(this.getKey(),
                 GroovyScriptCacheSyncContext.getInstance().getId());
