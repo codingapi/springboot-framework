@@ -1,5 +1,7 @@
 springboot-starter-script 功能介绍
 
+> ⚠️ **已废弃（Deprecated）**：本模块自 issue #237 起停止维护，不再随仓库构建与发布，并将在后续版本中移除；已发布坐标与接口保持可用。脚本能力已迁移至独立仓库 [codingapi/springboot-script](https://github.com/codingapi/springboot-script)，新项目请使用 `com.codingapi.script:springboot-script-starter`。本文保留作为旧版本参考。
+
 ## 模块定位
 
 `springboot-starter-script` 是框架的 Groovy 脚本引擎模块，提供以下核心能力：
