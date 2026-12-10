@@ -9,6 +9,8 @@ import: "org.apache.groovy:groovy"
 framework_version: 4.0.24
 ---
 
+> ⚠️ **能力迁移提示**：本文中基于 `springboot-starter-script` 的脚本运行时封装已废弃（issue #237），该模块不再随本仓库构建与发布。需要脚本运行时请使用独立仓库 [codingapi/springboot-script](https://github.com/codingapi/springboot-script) 的 `com.codingapi.script:springboot-script-starter`；只需要 Groovy 语言本身时，直接引入 `org.apache.groovy:groovy`。下文旧 API 示例保留作为历史参考。
+
 ## 解决什么问题
 
 在企业级应用中，许多业务逻辑需要在不重启服务的前提下进行动态调整，例如：
@@ -24,12 +26,21 @@ Groovy 作为运行在 JVM 上的动态语言，与 Java 完全兼容且语法�
 
 ### 1. 引入依赖
 
-在需要使用脚本能力的模块中添加 `springboot-starter-script` 依赖，该模块已包含 `org.apache.groovy:groovy:4.0.24`：
+在需要脚本运行时的模块中引入独立仓库的 starter（JDK 17 / Spring Boot 3.x）；只需要 Groovy 语言本身时，直接引入 `org.apache.groovy:groovy:4.0.24`：
 
 ```xml
+<!-- 脚本运行时（新仓库，版本以 Maven Central 最新发布为准） -->
 <dependency>
-    <groupId>com.codingapi.springboot</groupId>
-    <artifactId>springboot-starter-script</artifactId>
+    <groupId>com.codingapi.script</groupId>
+    <artifactId>springboot-script-starter</artifactId>
+    <version>0.0.1</version>
+</dependency>
+
+<!-- 仅 Groovy 语言本身 -->
+<dependency>
+    <groupId>org.apache.groovy</groupId>
+    <artifactId>groovy</artifactId>
+    <version>4.0.24</version>
 </dependency>
 ```
 
