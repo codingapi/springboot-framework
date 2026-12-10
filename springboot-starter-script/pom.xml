@@ -10,7 +10,7 @@
     </parent>
 
     <name>springboot-starter-script</name>
-    <description>springboot-starter-script project for Spring Boot</description>
+    <description>DEPRECATED: springboot-starter-script is no longer maintained; no 1:1 replacement for the JDK 8 line</description>
     <artifactId>springboot-starter-script</artifactId>
 
     <properties>
