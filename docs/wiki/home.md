@@ -16,13 +16,6 @@ The examples below use an official release version (e.g. `8.2.0`; see the Maven 
         <version>8.2.0</version>
     </dependency>
     
-     <!-- 脚本引擎框架 -->
-     <dependency>
-        <groupId>com.codingapi.springboot</groupId>
-        <artifactId>springboot-starter-script</artifactId>
-        <version>8.2.0</version>
-     </dependency>
-    
      <!-- 快速数据呈现框架 -->
      <dependency>
         <groupId>com.codingapi.springboot</groupId>
@@ -47,7 +40,7 @@ The examples below use an official release version (e.g. `8.2.0`; see the Maven 
 
 
 [springboot-starter](./springboot-starter.md)  
-[springboot-starter-script](./springboot-starter-script.md)  
+[springboot-starter-script（已废弃，8.x 无 1:1 替代）](./springboot-starter-script.md)  
 [springboot-starter-security](./springboot-starter-security.md)  
 [springboot-starter-data-fast](./springboot-starter-data-fast.md)   
 [springboot-starter-data-authorization](./springboot-starter-data-authorization.md)   

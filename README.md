@@ -7,7 +7,7 @@
 
 > 当你无意间推开这一扇门，将会感叹原来生活可以如此的美好。
 
-springboot-framework 是基于 Spring Boot 的领域驱动设计（DDD）与事件风暴落地框架，提供统一响应封装、动态分页查询、领域事件、数据权限、脚本引擎、认证授权等开箱即用能力。
+springboot-framework 是基于 Spring Boot 的领域驱动设计（DDD）与事件风暴落地框架，提供统一响应封装、动态分页查询、领域事件、数据权限、认证授权等开箱即用能力。
 
 ## DDD 观点分享 | DDD Perspectives
 
@@ -42,7 +42,6 @@ Version lines: **17.3.x** requires JDK 17+ and Spring Boot 3.x; **8.2.x** requir
 | 模块 | 说明 |
 |------|------|
 | `springboot-starter` | DDD 核心：统一响应封装、动态分页查询、领域事件系统、国际化异常、事务管理 |
-| `springboot-starter-script` | Groovy 脚本引擎（运行时编译、缓存、热更新、REST API） |
 | `springboot-starter-data-fast` | JPA 增强，动态过滤查询与 HQL 构建 |
 | `springboot-starter-data-authorization` | 数据权限，SQL 拦截透明注入行级/列级权限条件 |
 | `springboot-starter-security` | JWT 无状态认证 / Redis 有状态认证 |
@@ -56,13 +55,6 @@ Maven 引入（以正式发布版本为例，最新版本见上方 Maven Central
 <dependency>
     <groupId>com.codingapi.springboot</groupId>
     <artifactId>springboot-starter</artifactId>
-    <version>8.2.0</version>
-</dependency>
-
-<!-- 脚本引擎框架 -->
-<dependency>
-    <groupId>com.codingapi.springboot</groupId>
-    <artifactId>springboot-starter-script</artifactId>
     <version>8.2.0</version>
 </dependency>
 
@@ -103,6 +95,14 @@ Maven 引入（以正式发布版本为例，最新版本见上方 Maven Central
 工作流引擎（springboot-starter-flow）已从本框架移除，重构为独立仓库维护：[codingapi/flow-engine](https://github.com/codingapi/flow-engine)。需要使用流程引擎的项目请改用独立仓库。
 
 The workflow engine (springboot-starter-flow) has been moved to a standalone repository: [codingapi/flow-engine](https://github.com/codingapi/flow-engine).
+
+## 脚本引擎废弃说明 | Script Engine Deprecation
+
+`springboot-starter-script` 已进入废弃阶段：停止功能维护，不再随仓库构建与发布，不再新增功能或接受常规缺陷修复。已发布版本的 `com.codingapi.springboot:springboot-starter-script` 坐标与接口保持可用，不做破坏性变更。
+
+脚本能力的独立演进版本 [codingapi/springboot-script](https://github.com/codingapi/springboot-script) 当前只提供 **JDK 17 / Spring Boot 3.x** 版本线，**8.x 暂无 1:1 替代**。因此 8.x 版本线保留本模块至 8.2.x 生命周期结束；新项目请根据 JDK 版本选择 17.x 版本线并使用新仓库的 `com.codingapi.script:springboot-script-starter`。
+
+The legacy `springboot-starter-script` module is deprecated and no longer built from this repository. The standalone successor only targets JDK 17 / Spring Boot 3.x, so the 8.x line has no 1:1 replacement; the module is retained for the remainder of the 8.2.x lifecycle, and published artifacts remain available without breaking changes.
 
 ## 贡献 | Contributing
 

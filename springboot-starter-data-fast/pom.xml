@@ -36,11 +36,6 @@
         </dependency>
 
         <dependency>
-            <groupId>com.codingapi.springboot</groupId>
-            <artifactId>springboot-starter-script</artifactId>
-        </dependency>
-
-        <dependency>
             <groupId>jakarta.servlet</groupId>
             <artifactId>jakarta.servlet-api</artifactId>
             <scope>provided</scope>

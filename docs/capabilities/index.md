@@ -22,9 +22,14 @@
 | [springboot-starter/rest-client](./springboot-starter/rest-client.md) | springboot-starter | REST 客户端封装，提供 RestTemplate 上下文管理和 HTTPS 信任所有证书支持 | 后端 | 项目自有 |
 | [springboot-starter-data-authorization/sql-interception](./springboot-starter-data-authorization/sql-interception.md) | springboot-starter-data-authorization | SQL 拦截数据权限，通过 JDBC 代理透明注入权限条件实现行级数据过滤 | 后端 | 项目自有 |
 | [springboot-starter-data-fast/fast-repository](./springboot-starter-data-fast/fast-repository.md) | springboot-starter-data-fast | JPA 增强 Repository，支持 PageRequest 动态过滤查询和 HQL 构建 | 后端 | 项目自有 |
-| [springboot-starter-script/groovy-runtime](./springboot-starter-script/groovy-runtime.md) | springboot-starter-script | Groovy 脚本运行时引擎，支持运行时编译、LRU 缓存、热更新和 REST API | 后端 | 项目自有 |
 | [springboot-starter-security/auth-gateway](./springboot-starter-security/auth-gateway.md) | springboot-starter-security | 安全认证网关，支持 JWT 无状态认证和 Redis 有状态认证两种模式 | 后端 | 项目自有 |
+
+## ⚠️ 已废弃
+
+| 名称 | 模块 | 描述 | 范围 | 来源 |
+|------|------|------|------|------|
+| [springboot-starter-script/groovy-runtime](./springboot-starter-script/groovy-runtime.md) | springboot-starter-script | Groovy 脚本运行时引擎，支持运行时编译、LRU 缓存、热更新和 REST API | 后端 | 项目自有 |
 
 ---
 
-**统计**: 共 18 篇 — 已实现 18 / 计划中 0 / 已废弃 0
+**统计**: 共 18 篇 — 已实现 17 / 计划中 0 / 已废弃 1
