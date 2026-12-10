@@ -60,7 +60,8 @@ pnpm test:mobile   # 移动端 Jest 测试
 | `springboot-starter-security` | Spring Security + JWT 无状态认证 / Redis 有状态认证，加解密支持 |
 | `springboot-starter-data-fast` | JPA 增强：FastRepository 支持动态过滤查询、HQL 构建、SearchRequest |
 | `springboot-starter-data-authorization` | 数据权限：通过 JDBC Connection/Statement 代理拦截 SQL，透明注入权限条件 |
-| `springboot-starter-script` | Groovy 脚本引擎：运行时编译、LRU 缓存、热更新，提供 REST API |
+
+> `springboot-starter-script` 已废弃：不再随仓库构建与发布，脚本能力迁移至独立仓库 [codingapi/springboot-script](https://github.com/codingapi/springboot-script)；已发布坐标与接口保持可用，迁移说明见 README「脚本引擎迁移说明」。
 
 ### 自动配置注册
 
@@ -71,9 +72,8 @@ pnpm test:mobile   # 移动端 Jest 测试
 ```
 springboot-starter (核心，无外部依赖)
     ├── springboot-starter-security      (依赖 starter)
-    ├── springboot-starter-data-fast     (依赖 starter)
-    ├── springboot-starter-data-authorization (依赖 starter + JSqlParser)
-    └── springboot-starter-script        (依赖 starter + Groovy)
+    ├── springboot-starter-data-fast     (依赖 starter + Groovy)
+    └── springboot-starter-data-authorization (依赖 starter + JSqlParser)
 ```
 
 ## 核心架构模式

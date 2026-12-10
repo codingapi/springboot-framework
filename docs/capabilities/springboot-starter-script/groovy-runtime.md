@@ -2,7 +2,7 @@
 name: springboot-starter-script/groovy-runtime
 module: springboot-starter-script
 description: Groovy 脚本运行时引擎，支持运行时编译、LRU 缓存、热更新和 REST API
-status: 已实现
+status: 已废弃
 scope: 后端
 source: 项目自有
 import: "com.codingapi.springboot:springboot-starter-script"
@@ -19,6 +19,12 @@ symbols:
   - GroovyScriptController
 content_hash: deddb103b5a58509ca7c08ace4195760e618f5b07782cfcb857fc1326d4ae526
 ---
+
+> ⚠️ **已废弃（Deprecated）**：`springboot-starter-script` 自 issue #237 起停止维护，不再随本仓库构建与发布，并将在后续版本中移除。已发布版本的 `com.codingapi.springboot:springboot-starter-script` 坐标与接口保持可用。
+>
+> 脚本能力已迁移至独立仓库 [codingapi/springboot-script](https://github.com/codingapi/springboot-script)，新坐标为 `com.codingapi.script:springboot-script-starter`，包名由 `com.codingapi.springboot.script.*` 调整为 `com.codingapi.script.*`。完整迁移步骤见新仓库 README「八、从 `springboot-starter-script` 迁移」。
+>
+> 以下内容保留作为旧版本的实现参考，不再更新。
 
 ## 解决什么问题
 
